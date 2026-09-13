@@ -13,6 +13,8 @@ from .modules.power import PowerModule
 from .modules.adc import ADCModule
 from .modules.i2c import I2CModule
 from .modules.wifi import WiFiModule
+from .modules.error import ErrorModule
+from .modules.diagnostic import DiagnosticModule
 
 class TNY360:
     def __init__(self, ip: str = '192.168.4.1', port: int = 5621):
@@ -32,6 +34,8 @@ class TNY360:
         self.adc = ADCModule(self._protocol)
         self.i2c = I2CModule(self._protocol)
         self.wifi = WiFiModule(self._protocol)
+        self.error = ErrorModule(self._protocol)
+        self.diagnostic = DiagnosticModule(self._protocol)
 
     async def _latency_loop(self):
         while self.connected:
@@ -47,7 +51,7 @@ class TNY360:
                 self._latency = latency
             else:
                 self._latency = self._latency * 0.8 + latency * 0.2
-                
+
             await asyncio.sleep(2.0)
 
     async def connect(self):
@@ -62,6 +66,14 @@ class TNY360:
     @property
     def connected(self) -> bool:
         return self._protocol.connected
+
+    @property
+    def ip(self) -> str:
+        return self._protocol.ip
+
+    @property
+    def port(self) -> int:
+        return self._protocol.port
 
     @property
     def latency(self) -> float:

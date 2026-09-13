@@ -6,6 +6,7 @@ from .modules.motor import MotorId, MotorCalibrationState
 from .modules.joint import JointId
 from .modules.imu import IMUCalibrationState
 from .modules.system import AutoLifeFlags, AutoLifeLevel
+from .modules.error import ErrorSeverity, ErrorEvent
 
 __all__ = [
     "TNY360",
@@ -18,5 +19,7 @@ __all__ = [
     "MotorCalibrationState",
     "IMUCalibrationState",
     "AutoLifeFlags",
-    "AutoLifeLevel"
+    "AutoLifeLevel",
+    "ErrorSeverity",
+    "ErrorEvent"
 ]

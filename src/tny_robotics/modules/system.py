@@ -1,6 +1,6 @@
 from enum import IntEnum, IntFlag
 from typing import TypedDict
-from ..core.data_types import Float32, StringType, UInt8, UInt32
+from ..core.data_types import Bool, Float32, StringType, UInt8, UInt32
 from ..core.protocol import Flag, Protocol
 from ..core.module import Module
 
@@ -33,6 +33,13 @@ class SystemStatistics(TypedDict):
     cpu_usage: CpuUsage
     ram_usage: RamUsage
 
+class LogLine(TypedDict):
+    timestamp: int
+    level: int
+    module_id: int
+    module_name: str
+    message: str
+
 class SystemModule(Module):
     MODULE_ID = 0x00
 
@@ -45,14 +52,14 @@ class SystemModule(Module):
     async def reboot(self):
         await self.send_action(0x01, [], [])
 
-    async def set_settings(self, settings_json: str, wait_response: bool = False):
-        flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
-        await self.send_action(0x02, [StringType(settings_json)], [], flags)
+    # async def set_settings(self, settings_json: str, wait_response: bool = False):
+    #     flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
+    #     await self.send_action(0x02, [StringType(settings_json)], [], flags)
 
-    async def get_settings(self) -> str:
-        res = await self.send_action(0x03, [], [StringType()])
-        if res is None: raise Exception("Failed to get system settings")
-        return str(res[0])
+    # async def get_settings(self) -> str:
+    #     res = await self.send_action(0x03, [], [StringType()])
+    #     if res is None: raise Exception("Failed to get system settings")
+    #     return str(res[0])
 
     async def set_auto_life_level(self, level: AutoLifeLevel, wait_response: bool = False):
         flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
@@ -84,3 +91,38 @@ class SystemModule(Module):
                 'psram_used': int(res[6])
             }
         }
+
+    async def get_nb_log_lines(self) -> int:
+        res = await self.send_action(0x07, [], [UInt8()])
+        if res is None: raise Exception("Failed to get number of log lines")
+        return int(res[0])
+
+    async def get_log_line(self, index: int) -> LogLine:
+        res = await self.send_action(0x07, [UInt8(index)], [UInt32(), UInt8(), UInt8(), StringType(), StringType()])
+        if res is None: raise Exception("Failed to get log line")
+        return LogLine(
+            timestamp=int(res[0]),
+            level=int(res[1]),
+            module_id=int(res[2]),
+            module_name=str(res[3]),
+            message=str(res[4])
+        )
+
+    async def set_control_loop_enabled(self, enabled: bool, wait_response: bool = False):
+        flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
+        await self.send_action(0x09, [Bool(enabled)], [], flags)
+
+    async def get_control_loop_enabled(self) -> bool:
+        res = await self.send_action(0x0A, [], [Bool()])
+        if res is None: raise Exception("Failed to get control loop enabled state")
+        return bool(res[0])
+
+
+    async def set_decision_loop_enabled(self, enabled: bool, wait_response: bool = False):
+        flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
+        await self.send_action(0x0B, [Bool(enabled)], [], flags)
+
+    async def get_decision_loop_enabled(self) -> bool:
+        res = await self.send_action(0x0C, [], [Bool()])
+        if res is None: raise Exception("Failed to get decision loop enabled state")
+        return bool(res[0])

@@ -1,5 +1,7 @@
 from enum import IntFlag
 from typing import TypedDict
+
+from ..core.types import Vec3f
 from ..core.data_types import Float32, UInt16
 from ..core.protocol import Flag, Protocol
 from ..core.module import Module
@@ -29,12 +31,8 @@ class VelocityTarget(TypedDict):
     z_rads: float
 
 class PostureTarget(TypedDict):
-    pos_x_m: float
-    pos_y_m: float
-    pos_z_m: float
-    rot_x_rad: float
-    rot_y_rad: float
-    rot_z_rad: float
+    pos: Vec3f
+    rot: Vec3f
 
 class BodyModule(Module):
     MODULE_ID = 0x03
@@ -64,24 +62,29 @@ class BodyModule(Module):
             'z_rads': res[2]
         }
 
-    async def set_posture(self, pos_x_m: float, pos_y_m: float, pos_z_m: float, rot_x_rad: float, rot_y_rad: float, rot_z_rad: float, wait_response: bool = False):
+    async def set_posture(self, pos: Vec3f, rot: Vec3f, wait_response: bool = False):
         flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
         in_args = [
-            Float32(pos_x_m), Float32(pos_y_m), Float32(pos_z_m),
-            Float32(rot_x_rad), Float32(rot_y_rad), Float32(rot_z_rad)
+            Float32(pos.x), Float32(pos.y), Float32(pos.z),
+            Float32(rot.x), Float32(rot.y), Float32(rot.z)
         ]
         await self.send_action(0x04, in_args, [], flags)
 
     async def get_posture(self) -> PostureTarget:
         out_args = [Float32() for _ in range(6)]
         res = await self.send_action(0x05, [], out_args)
-        if res is None: 
-            raise Exception("Failed to get posture")
+        if res is None: raise Exception("Failed to get posture")
         return {
-            'pos_x_m': res[0],
-            'pos_y_m': res[1],
-            'pos_z_m': res[2],
-            'rot_x_rad': res[3],
-            'rot_y_rad': res[4],
-            'rot_z_rad': res[5]
+            'pos': Vec3f(res[0], res[1], res[2]),
+            'rot': Vec3f(res[3], res[4], res[5])
         }
+
+    async def enableSmooth(self, wait_response: bool = False):
+        flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
+        res = await self.send_action(0x06, [], [Float32()], flags)
+        return res[0] if res else 0.0
+
+    async def disableSmooth(self, wait_response: bool = False):
+        flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
+        res = await self.send_action(0x07, [], [Float32()], flags)
+        return res[0] if res else 0.0

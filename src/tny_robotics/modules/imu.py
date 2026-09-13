@@ -72,26 +72,26 @@ class IMUModule(Module):
             'z_rad': res[2]
         }
 
-    async def get_calibration_state(self) -> IMUCalibrationState:
-        res = await self.send_action(0x04, [], [UInt8()])
-        if res is None: raise Exception("Failed to get IMU calibration state")
-        return IMUCalibrationState(res[0])
+    # async def get_calibration_state(self) -> IMUCalibrationState:
+    #     res = await self.send_action(0x04, [], [UInt8()])
+    #     if res is None: raise Exception("Failed to get IMU calibration state")
+    #     return IMUCalibrationState(res[0])
 
-    async def get_calibration_data(self):
-        raise NotImplementedError("Not implemented")
+    # async def get_calibration_data(self):
+    #     raise NotImplementedError("Not implemented")
 
-    async def set_calibration_data(self):
-        raise NotImplementedError("Not implemented")
+    # async def set_calibration_data(self):
+    #     raise NotImplementedError("Not implemented")
 
-    async def start_calibration(self, wait_response: bool = False):
-        flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
-        await self.send_action(0x07, [], [], flags)
+    # async def start_calibration(self, wait_response: bool = False):
+    #     flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
+    #     await self.send_action(0x07, [], [], flags)
 
-    async def stop_calibration(self, wait_response: bool = False):
-        flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
-        await self.send_action(0x08, [], [], flags)
+    # async def stop_calibration(self, wait_response: bool = False):
+    #     flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
+    #     await self.send_action(0x08, [], [], flags)
 
-    async def get_calibration_progress(self) -> float:
-        res = await self.send_action(0x09, [], [Float32()])
-        if res is None: raise Exception("Failed to get IMU calibration progress")
-        return float(res[0])
+    # async def get_calibration_progress(self) -> float:
+    #     res = await self.send_action(0x09, [], [Float32()])
+    #     if res is None: raise Exception("Failed to get IMU calibration progress")
+    #     return float(res[0])

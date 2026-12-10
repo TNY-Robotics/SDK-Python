@@ -1,25 +1,43 @@
+# Auto-generated from api_ref.json. Do not edit.
+
 from .tny360 import TNY360
-from .modules.gait import GaitType
-from .modules.body import BodyJointFlag
-from .modules.leg import LegId, LegJointFlag
-from .modules.motor import MotorId, MotorCalibrationState
-from .modules.joint import JointId
-from .modules.imu import IMUCalibrationState
-from .modules.system import AutoLifeFlags, AutoLifeLevel
-from .modules.error import ErrorSeverity, ErrorEvent
+from .api_version import API_VERSION
+from .types import *
+from .core.data_types import ArrayOf, Bool, Byte, Char, CharArray, Float32, Float64, Int8, Int16, Int32, StringType, UInt8, UInt16, UInt32
+from .core.protocol import RequestError, Status, Type
+from .errors import ERRORS, ERRORS_BY_NAME, ErrorDefinition, ErrorPayloadField, get_error_definition, get_error_definitions
 
 __all__ = [
-    "TNY360",
-    "GaitType",
-    "BodyJointFlag",
-    "LegId",
-    "LegJointFlag",
-    "MotorId",
-    "JointId",
-    "MotorCalibrationState",
-    "IMUCalibrationState",
-    "AutoLifeFlags",
-    "AutoLifeLevel",
-    "ErrorSeverity",
-    "ErrorEvent"
+    "TNY360", "API_VERSION",
+    'ErrorSeverity',
+    'ErrorEvent',
+    'Vec3f',
+    'Vec3i',
+    'Vec2f',
+    'Vec2i',
+    'Quatf',
+    'Transformf',
+    'Log_Level',
+    'Log_LineInfo',
+    'CPUUsage',
+    'RAMUsage',
+    'IMU_CalibrationData',
+    'JointCalibration_CalibrationStateFlag',
+    'JointCalibration_CalibrationState',
+    'JointCalibration_CalibrationData',
+    'ControlMode',
+    'GaitPlanner_GaitType',
+    'GaitPlanner_GaitConfig',
+    'Version',
+    'WiFi_APAuthMode',
+    'WiFi_APDescription',
+    'WiFi_State',
+    'WiFi_Mode',
+    'JointConfig',
+    'Face_EyesInfo',
+    'JointId',
+    "ArrayOf", "Bool", "Byte", "Char", "CharArray", "Float32", "Float64",
+    "Int8", "Int16", "Int32", "StringType", "UInt8", "UInt16", "UInt32",
+    "RequestError", "Status", "Type", "ERRORS", "ERRORS_BY_NAME",
+    "ErrorDefinition", "ErrorPayloadField", "get_error_definition", "get_error_definitions",
 ]

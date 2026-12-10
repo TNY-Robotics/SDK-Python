@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 from .data_types import DataType
+
 
 class DataReader:
     def __init__(self, data: bytes):
@@ -6,8 +9,9 @@ class DataReader:
         self.offset = 0
 
     def read(self, data_type: DataType) -> DataType:
-        if len(self.buffer) < self.offset + data_type.size():
-            raise ValueError('Not enough data to read')
         value = data_type.from_bytes(self.buffer, self.offset)
-        self.offset += data_type.size()
+        consumed = value.size()
+        if self.offset + consumed > len(self.buffer):
+            raise ValueError("Not enough data to read")
+        self.offset += consumed
         return value

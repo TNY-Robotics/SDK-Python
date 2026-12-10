@@ -1,25 +1,60 @@
-from ..core.data_types import Bool, UInt8
-from ..core.protocol import Protocol
+# Auto-generated from api_ref.json. Do not edit.
+from typing import List
+
+from ..core.codec import make_data_type
 from ..core.module import Module
+from ..core.protocol import Protocol
+
 
 class I2CModule(Module):
-    MODULE_ID = 0x0E
+    MODULE_ID = 14
 
     def __init__(self, protocol: Protocol):
         super().__init__(self.MODULE_ID, protocol)
 
-    async def probe_device(self, address: int) -> bool:
-        res = await self.send_action(0x00, [UInt8(address)], [Bool()])
-        if res is None:  raise Exception(f"Failed to probe I2C device at address {hex(address)}")    
-        return bool(res[0])
+    async def ping_device(self, address: int) -> bool:
+        'Pings an I2C device at the specified address to check if it is present on the bus.\nImplementation status: done.\n:param address: I2C address of the device to ping.\n:return: found: Whether a device responded at the specified address.'
+        response = await self.send_action(
+            0,
+            in_args=[
+                make_data_type('uint8', address),
+            ],
+            out_args=[
+                make_data_type('bool'),
+            ],
+        )
+        if response is None:
+            raise RuntimeError('Action returned no result data')
+        return response[0]
 
-    async def write_registers(self, address: int, register: int, data: list[int]):
-        in_args = [UInt8(address), UInt8(register)] + [UInt8(v) for v in data]
-        await self.send_action(0x01, in_args, [])
+    async def write_registers(self, address: int, reg_address: int, length: int, data: List[int]) -> None:
+        'Writes a sequence of bytes to a register of an I2C device.\nImplementation status: done.\n:param address: I2C address of the device to write to.\n:param reg_address: Register address to write to.\n:param length: Number of bytes to write.\n:param data: Data bytes to write to the register.'
+        await self.send_action(
+            1,
+            in_args=[
+                make_data_type('uint8', address),
+                make_data_type('uint8', reg_address),
+                make_data_type('uint8', length),
+                make_data_type('byte[]', data),
+            ],
+            out_args=[
+            ],
+        )
+        return None
 
-    async def read_registers(self, address: int, register: int, length: int) -> list[int]:
-        in_args = [UInt8(address), UInt8(register), UInt8(length)]
-        out_args = [UInt8() for _ in range(length)]
-        res = await self.send_action(0x02, in_args, out_args)
-        if res is None: raise Exception(f"Failed to read I2C registers at address {hex(address)}")
-        return [int(v) for v in res]
+    async def read_registers(self, address: int, reg_address: int, length: int) -> List[int]:
+        'Reads a sequence of bytes from a register of an I2C device.\nImplementation status: done.\n:param address: I2C address of the device to read from.\n:param reg_address: Register address to read from.\n:param length: Number of bytes to read.\n:return: data: Read data bytes (of specified length).'
+        response = await self.send_action(
+            2,
+            in_args=[
+                make_data_type('uint8', address),
+                make_data_type('uint8', reg_address),
+                make_data_type('uint8', length),
+            ],
+            out_args=[
+                make_data_type('byte[]'),
+            ],
+        )
+        if response is None:
+            raise RuntimeError('Action returned no result data')
+        return response[0]

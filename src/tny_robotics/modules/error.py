@@ -1,66 +1,68 @@
-from enum import IntEnum
-from typing import TypedDict
+# Auto-generated from api_ref.json. Do not edit.
 
-from ..core.data_types import UInt8, UInt16, UInt32
-from ..core.protocol import Flag, Protocol
+from ..core.codec import make_data_type
 from ..core.module import Module
-
-
-class ErrorSeverity(IntEnum):
-    Trace = 0
-    Warning = 1
-    Error = 2
-    Critical = 3
-
-
-class ErrorEvent(TypedDict):
-    timestamp_ms: int
-    event_id: int
-    module: int
-    subsystem: int
-    code: int
-    severity: ErrorSeverity
-    payload_size: int
-    payload: list[int]
+from ..core.protocol import Protocol
+from ..types import ErrorEvent
 
 
 class ErrorModule(Module):
-    MODULE_ID = 0x13
+    MODULE_ID = 1
 
     def __init__(self, protocol: Protocol):
         super().__init__(self.MODULE_ID, protocol)
 
     async def get_error_count(self) -> int:
-        res = await self.send_action(0x00, [], [UInt16()])
-        if res is None: raise Exception("Failed to get error count")
-        return int(res[0])
+        'Gets the number of errors.\nImplementation status: done.\n:return: count: The number of errors.'
+        response = await self.send_action(
+            0,
+            in_args=[
+            ],
+            out_args=[
+                make_data_type('uint16'),
+            ],
+        )
+        if response is None:
+            raise RuntimeError('Action returned no result data')
+        return response[0]
 
     async def get_error_event_by_index(self, index: int) -> ErrorEvent:
-        return await self._get_error_event(0x01, index)
+        'Gets the error event at the specified index.\nImplementation status: done.\n:param index: The index of the error event to retrieve (0 is the most recent event).\n:return: event: The error event at the specified index.'
+        response = await self.send_action(
+            1,
+            in_args=[
+                make_data_type('uint16', index),
+            ],
+            out_args=[
+                make_data_type('ErrorEvent'),
+            ],
+        )
+        if response is None:
+            raise RuntimeError('Action returned no result data')
+        return response[0]
 
     async def get_error_event_by_id(self, event_id: int) -> ErrorEvent:
-        return await self._get_error_event(0x02, event_id)
+        'Gets the error event with the specified event ID.\nImplementation status: done.\n:param event_id: The event ID of the error event to retrieve.\n:return: event: The error event with the specified event ID.'
+        response = await self.send_action(
+            2,
+            in_args=[
+                make_data_type('uint16', event_id),
+            ],
+            out_args=[
+                make_data_type('ErrorEvent'),
+            ],
+        )
+        if response is None:
+            raise RuntimeError('Action returned no result data')
+        return response[0]
 
-    async def clear_error_events(self, wait_response: bool = False):
-        flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
-        await self.send_action(0x03, [], [], flags)
-
-    async def _get_error_event(self, action_id: int, value: int) -> ErrorEvent:
-        out_args = [
-            UInt32(), UInt16(), UInt8(), UInt8(), UInt8(), UInt8(), UInt8(),
-            *[UInt8() for _ in range(32)],
-        ]
-        res = await self.send_action(action_id, [UInt16(value)], out_args)
-        if res is None: raise Exception("Failed to get error event")
-
-        payload_size = int(res[6])
-        return {
-            'timestamp_ms': int(res[0]),
-            'event_id': int(res[1]),
-            'module': int(res[2]),
-            'subsystem': int(res[3]),
-            'code': int(res[4]),
-            'severity': ErrorSeverity(res[5]),
-            'payload_size': payload_size,
-            'payload': [int(value) for value in res[7:39]],
-        }
+    async def clear_error_events(self) -> None:
+        'Clears all error events.\nImplementation status: done.'
+        await self.send_action(
+            3,
+            in_args=[
+            ],
+            out_args=[
+            ],
+        )
+        return None

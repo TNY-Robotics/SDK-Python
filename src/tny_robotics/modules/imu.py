@@ -1,97 +1,143 @@
-from enum import IntEnum
-from typing import TypedDict
-from ..core.data_types import Float32, UInt8
-from ..core.protocol import Flag, Protocol
+# Auto-generated from api_ref.json. Do not edit.
+from typing import List
+
+from ..core.codec import make_data_type
 from ..core.module import Module
+from ..core.protocol import Protocol
+from ..types import Quatf, Vec3f
 
-class IMUCalibrationState(IntEnum):
-    Uncalibrated = 0
-    Calibrating = 1
-    Calibrated = 2
-    Error = 3
-
-class Vector3D(TypedDict):
-    x: float
-    y: float
-    z: float
-
-class AccelerationData(TypedDict):
-    x_g: float
-    y_g: float
-    z_g: float
-
-class AngularVelocityData(TypedDict):
-    x_rads: float
-    y_rads: float
-    z_rads: float
-
-class OrientationData(TypedDict):
-    x_rad: float
-    y_rad: float
-    z_rad: float
 
 class IMUModule(Module):
-    MODULE_ID = 0x07
+    MODULE_ID = 7
 
     def __init__(self, protocol: Protocol):
         super().__init__(self.MODULE_ID, protocol)
 
-    async def get_acceleration(self) -> AccelerationData:
-        res = await self.send_action(0x00, [], [Float32(), Float32(), Float32()])
-        if res is None: raise Exception("Failed to get IMU acceleration")
-        return {
-            'x_g': res[0],
-            'y_g': res[1],
-            'z_g': res[2]
-        }
+    async def get_acceleration(self) -> Vec3f:
+        'Gets the current acceleration vector from the IMU.\nImplementation status: done.\n:return: acceleration: Acceleration vector in m/s^2 (x, y, z).'
+        response = await self.send_action(
+            0,
+            in_args=[
+            ],
+            out_args=[
+                make_data_type('Vec3f'),
+            ],
+        )
+        if response is None:
+            raise RuntimeError('Action returned no result data')
+        return response[0]
 
-    async def get_angular_velocity(self) -> AngularVelocityData:
-        res = await self.send_action(0x01, [], [Float32(), Float32(), Float32()])
-        if res is None: raise Exception("Failed to get IMU angular velocity")
-        return {
-            'x_rads': res[0],
-            'y_rads': res[1],
-            'z_rads': res[2]
-        }
+    async def get_angular_velocity(self) -> Vec3f:
+        'Gets the current angular velocity vector from the IMU.\nImplementation status: done.\n:return: angular_velocity: Angular velocity vector in rad/s (x, y, z).'
+        response = await self.send_action(
+            1,
+            in_args=[
+            ],
+            out_args=[
+                make_data_type('Vec3f'),
+            ],
+        )
+        if response is None:
+            raise RuntimeError('Action returned no result data')
+        return response[0]
 
-    async def get_down_vector(self) -> Vector3D:
-        res = await self.send_action(0x02, [], [Float32(), Float32(), Float32()])
-        if res is None: raise Exception("Failed to get IMU down vector")
-        return {
-            'x': res[0],
-            'y': res[1],
-            'z': res[2]
-        }
+    async def get_down_vector(self) -> Vec3f:
+        'Gets the current down vector of the robot.\nImplementation status: done.\n:return: down_vector: Down vector in body frame.'
+        response = await self.send_action(
+            2,
+            in_args=[
+            ],
+            out_args=[
+                make_data_type('Vec3f'),
+            ],
+        )
+        if response is None:
+            raise RuntimeError('Action returned no result data')
+        return response[0]
 
-    async def get_orientation(self) -> OrientationData:
-        res = await self.send_action(0x03, [], [Float32(), Float32(), Float32()])
-        if res is None: raise Exception("Failed to get IMU orientation")
-        return {
-            'x_rad': res[0],
-            'y_rad': res[1],
-            'z_rad': res[2]
-        }
+    async def get_orientation(self) -> Quatf:
+        "Gets the current orientation of the robot as a rotation quaternion.\nImplementation status: done.\n:return: orientation: Rotation quaternion representing the robot's orientation (world frame)."
+        response = await self.send_action(
+            3,
+            in_args=[
+            ],
+            out_args=[
+                make_data_type('Quatf'),
+            ],
+        )
+        if response is None:
+            raise RuntimeError('Action returned no result data')
+        return response[0]
 
-    # async def get_calibration_state(self) -> IMUCalibrationState:
-    #     res = await self.send_action(0x04, [], [UInt8()])
-    #     if res is None: raise Exception("Failed to get IMU calibration state")
-    #     return IMUCalibrationState(res[0])
+    async def get_calibration_state(self) -> int:
+        'Gets the current calibration state of the IMU.\nImplementation status: nope.\n:return: state: Calibration state (0 = not calibrated, 1 = calibrating, 2 = calibrated).'
+        response = await self.send_action(
+            4,
+            in_args=[
+            ],
+            out_args=[
+                make_data_type('uint8'),
+            ],
+        )
+        if response is None:
+            raise RuntimeError('Action returned no result data')
+        return response[0]
 
-    # async def get_calibration_data(self):
-    #     raise NotImplementedError("Not implemented")
+    async def get_calibration_data(self) -> List[int]:
+        'Gets the current calibration data of the IMU.\nImplementation status: nope.\n:return: data: Calibration data blob (format TBD).'
+        response = await self.send_action(
+            5,
+            in_args=[
+            ],
+            out_args=[
+                make_data_type('byte[]'),
+            ],
+        )
+        if response is None:
+            raise RuntimeError('Action returned no result data')
+        return response[0]
 
-    # async def set_calibration_data(self):
-    #     raise NotImplementedError("Not implemented")
+    async def set_calibration_data(self, data: List[int]) -> None:
+        'Sets the calibration data of the IMU.\nImplementation status: nope.\n:param data: Calibration data blob (format TBD).'
+        await self.send_action(
+            6,
+            in_args=[
+                make_data_type('byte[]', data),
+            ],
+            out_args=[
+            ],
+        )
+        return None
 
-    # async def start_calibration(self, wait_response: bool = False):
-    #     flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
-    #     await self.send_action(0x07, [], [], flags)
+    async def delete_calibration_data(self) -> None:
+        'Deletes the current calibration data of the IMU.\nImplementation status: nope.'
+        await self.send_action(
+            7,
+            in_args=[
+            ],
+            out_args=[
+            ],
+        )
+        return None
 
-    # async def stop_calibration(self, wait_response: bool = False):
-    #     flags = Flag.REQUIRE_ACK if wait_response else Flag.NONE
-    #     await self.send_action(0x08, [], [], flags)
+    async def start_calibration(self) -> None:
+        'Starts the calibration process for the IMU.\nImplementation status: nope.'
+        await self.send_action(
+            8,
+            in_args=[
+            ],
+            out_args=[
+            ],
+        )
+        return None
 
-    # async def get_calibration_progress(self) -> float:
-    #     res = await self.send_action(0x09, [], [Float32()])
-    #     if res is None: raise Exception("Failed to get IMU calibration progress")
-    #     return float(res[0])
+    async def stop_calibration(self) -> None:
+        'Stops the calibration process for the IMU.\nImplementation status: nope.'
+        await self.send_action(
+            9,
+            in_args=[
+            ],
+            out_args=[
+            ],
+        )
+        return None

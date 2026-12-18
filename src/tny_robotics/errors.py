@@ -1343,6 +1343,22 @@ ERRORS: Dict[int, ErrorDefinition] = {
         fix='This is probably a firmware bug, or a hardware issue. Check below errors for more details.',
         payload=(ErrorPayloadField('status', 'int32', 'The relevant error code, state, or operation value.'),),
     ),
+    100795905: ErrorDefinition(
+        id=100795905,
+        code='0x06020601',
+        name='MotionProviderFailed',
+        desc='The motion provider failed to provide a valid command for the joint.',
+        fix='This is probably a firmware bug, or a wrong configuration. Check below errors for more details.',
+        payload=(ErrorPayloadField('status', 'int32', 'The relevant error code, state, or operation value.'),),
+    ),
+    100796163: ErrorDefinition(
+        id=100796163,
+        code='0x06020703',
+        name='JointStuck',
+        desc="One of the robot's joints is stuck (not moving to the required position).",
+        fix="Check that the robot isn't self-colliding and that the motor is correctly wired.",
+        payload=(ErrorPayloadField('jointId', 'uint8', "The joint's Id, see Joint::Id enum."),),
+    ),
     134480129: ErrorDefinition(
         id=134480129,
         code='0x08040101',
@@ -1413,7 +1429,7 @@ ERRORS: Dict[int, ErrorDefinition] = {
         name='DefaultCalibrationUsed',
         desc='Stored joint calibration could not be loaded and the default calibration is used.',
         fix='This is probably a firmware bug, or a chip-specific issue. Try running the calibration again to see if the issue persists.',
-        payload=(ErrorPayloadField('status', 'float32', 'The status value returned by the calibration load.'),),
+        payload=(ErrorPayloadField('jointId', 'uint8', 'The id of the joint where the error happened'), ErrorPayloadField('status', 'uint8', 'The status value returned by the calibration load.')),
     ),
     134349057: ErrorDefinition(
         id=134349057,

@@ -17,22 +17,6 @@ else:
 
 
 AUTOGEN = "# Auto-generated from api_ref.json. Do not edit.\n"
-JOINT_ID_MEMBERS = (
-    "FrontLeftHipRoll",
-    "FrontLeftHipPitch",
-    "FrontLeftKneePitch",
-    "BackLeftHipRoll",
-    "BackLeftHipPitch",
-    "BackLeftKneePitch",
-    "BackRightHipRoll",
-    "BackRightHipPitch",
-    "BackRightKneePitch",
-    "FrontRightHipRoll",
-    "FrontRightHipPitch",
-    "FrontRightKneePitch",
-    "EarLeft",
-    "EarRight",
-)
 PRIMITIVE_HINTS = {
     "uint8": "int",
     "uint16": "int",
@@ -258,22 +242,14 @@ def _generate_types(api_ref: ApiRefData) -> str:
             lines.append("    pass\n")
         lines.append("\n\n")
 
-    lines.append("class JointId(IntEnum):\n")
-    lines.append('    "IDs of the TNY-360 joints."\n')
-    for joint_id, member in enumerate(JOINT_ID_MEMBERS):
-        lines.append(f"    {member} = {joint_id}\n")
-    lines.append("\n\n")
-
     enum_types = [api_type for api_type in api_ref.types if api_type.type == "enum"]
     lines.append("ENUM_TYPES = {\n")
     for api_type in enum_types:
         lines.append(f"    {_literal(api_type.name)}: {name_map[api_type.name]},\n")
-    lines.append("    'JointId': JointId,\n")
     lines.append("}\n\n")
     lines.append("__all__ = [\n")
     for api_type in api_ref.types:
         lines.append(f"    {_literal(name_map[api_type.name])},\n")
-    lines.append("    'JointId',\n")
     lines.append("]\n")
     return "".join(lines)
 
@@ -679,7 +655,7 @@ def _generate_tny360(api_ref: ApiRefData) -> str:
 
 
 def _generate_public_init(api_ref: ApiRefData) -> str:
-    names = [_type_name(api_type.name) for api_type in api_ref.types] + ["JointId"]
+    names = [_type_name(api_type.name) for api_type in api_ref.types]
     return (
         AUTOGEN
         + "\nfrom .tny360 import TNY360\n"

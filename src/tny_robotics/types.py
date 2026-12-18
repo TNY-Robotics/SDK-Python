@@ -161,6 +161,40 @@ class IMU_CalibrationData(StructModel):
     gyro_bias: Vec3f
 
 
+class Joint_Id(IntEnum):
+    'Joint Id enum'
+    # Front Left Hip roll joint
+    FrontLeftHipRoll = 0
+    # Front Left Hip pitch joint
+    FrontLeftHipPitch = 1
+    # Front Left Knee pitch joint
+    FrontLeftKneePitch = 2
+    # Back Left Hip roll joint
+    BackLeftHipRoll = 3
+    # Back Left Hip pitch joint
+    BackLeftHipPitch = 4
+    # Back Left Knee pitch joint
+    BackLeftKneePitch = 5
+    # Back Right Hip roll joint
+    BackRightHipRoll = 6
+    # Back Right Hip pitch joint
+    BackRightHipPitch = 7
+    # Back Right Knee pitch joint
+    BackRightKneePitch = 8
+    # Front Right Hip roll joint
+    FrontRightHipRoll = 9
+    # Front Right Hip pitch joint
+    FrontRightHipPitch = 10
+    # Front Right Knee pitch joint
+    FrontRightKneePitch = 11
+    # Left ear joint
+    EarLeft = 12
+    # Right ear joint
+    EarRight = 13
+    # Total number of joints
+    Count = 14
+
+
 class JointCalibration_CalibrationStateFlag(IntEnum):
     'Calibration state of a joint.'
     # The joint is not calibrated. Default values used.
@@ -203,8 +237,10 @@ class JointCalibration_CalibrationData(StructModel):
     fb_latency_ms: float
     # Flag indicating whether the feedback is inverted or not.
     fb_inverted: bool
-    # Maximum speed of the motor in range/s (range = [max bound - min bound]).
-    max_speed: float
+    # Maximum velocity of the motor in range/s (range = [max bound - min bound]).
+    max_veloc: float
+    # Maximum acceleration of the motor in range/s^2 (range = [max bound - min bound]).
+    max_accel: float
 
 
 class ControlMode(IntEnum):
@@ -365,6 +401,10 @@ class JointConfig(StructModel):
     min_stop_rad: float
     # Maximum angle of the joint's mechanical stop in radians.
     max_stop_rad: float
+    # Maximum velocity of the joint in radians per second.
+    max_velocity_rad_s: float
+    # Maximum acceleration of the joint in radians per second squared.
+    max_acceleration_rad_s2: float
 
 
 @dataclass(frozen=True, eq=False)
@@ -396,34 +436,16 @@ class Face_EyesInfo(StructModel):
     lid_bottom_right: float
 
 
-class JointId(IntEnum):
-    "IDs of the TNY-360 joints."
-    FrontLeftHipRoll = 0
-    FrontLeftHipPitch = 1
-    FrontLeftKneePitch = 2
-    BackLeftHipRoll = 3
-    BackLeftHipPitch = 4
-    BackLeftKneePitch = 5
-    BackRightHipRoll = 6
-    BackRightHipPitch = 7
-    BackRightKneePitch = 8
-    FrontRightHipRoll = 9
-    FrontRightHipPitch = 10
-    FrontRightKneePitch = 11
-    EarLeft = 12
-    EarRight = 13
-
-
 ENUM_TYPES = {
     'ErrorSeverity': ErrorSeverity,
     'Log::Level': Log_Level,
+    'Joint::Id': Joint_Id,
     'JointCalibration::CalibrationStateFlag': JointCalibration_CalibrationStateFlag,
     'ControlMode': ControlMode,
     'GaitPlanner::GaitType': GaitPlanner_GaitType,
     'WiFi::APAuthMode': WiFi_APAuthMode,
     'WiFi::State': WiFi_State,
     'WiFi::Mode': WiFi_Mode,
-    'JointId': JointId,
 }
 
 __all__ = [
@@ -440,6 +462,7 @@ __all__ = [
     'CPUUsage',
     'RAMUsage',
     'IMU_CalibrationData',
+    'Joint_Id',
     'JointCalibration_CalibrationStateFlag',
     'JointCalibration_CalibrationState',
     'JointCalibration_CalibrationData',
@@ -453,5 +476,4 @@ __all__ = [
     'WiFi_Mode',
     'JointConfig',
     'Face_EyesInfo',
-    'JointId',
 ]

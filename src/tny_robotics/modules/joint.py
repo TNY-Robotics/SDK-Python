@@ -42,7 +42,7 @@ class JointModule(Module):
         return response[0]
 
     async def set_target_angle(self, joint_id: int, angle: float) -> None:
-        'Sets the target angle of a joint.\nImplementation status: nope.\n:param joint_id: ID of the joint to set the target angle for.\n:param angle: Target angle in radians.'
+        'Sets the target angle of a joint.\nImplementation status: done.\n:param joint_id: ID of the joint to set the target angle for.\n:param angle: Target angle in radians.'
         await self.send_action(
             2,
             in_args=[

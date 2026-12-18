@@ -143,7 +143,8 @@ class DataType__JointCalibration_CalibrationData(StructDataType):
         ('fb_noise', 'float32'),
         ('fb_latency_ms', 'float32'),
         ('fb_inverted', 'bool'),
-        ('max_speed', 'float32'),
+        ('max_veloc', 'float32'),
+        ('max_accel', 'float32'),
     )
 
 
@@ -193,6 +194,8 @@ class DataType__JointConfig(StructDataType):
         ('has_mechanical_stops', 'bool'),
         ('min_stop_rad', 'float32'),
         ('max_stop_rad', 'float32'),
+        ('max_velocity_rad_s', 'float32'),
+        ('max_acceleration_rad_s2', 'float32'),
     )
 
 

@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tny-robotics-sdk"
-version = "2.0.0"
+version = "2.1.0"
 authors = [
   { name="TNY-Robotics", email="contact@tny-robotics.com" },
 ]
-description = "Python SDK for the TNY-360 robotics platform."
+description = "TNY Robotics Python SDK."
 readme = "README.md"
 requires-python = ">=3.8"
 classifiers = [

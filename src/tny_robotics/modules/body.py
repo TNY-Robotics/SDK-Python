@@ -174,7 +174,7 @@ class BodyModule(Module):
         return BodyGetCurrentPostureResult(pos=response[0], rot=response[1])
 
     async def set_gait_config(self, gait_config: GaitPlanner_GaitConfig) -> None:
-        'Sets the gait configuration for body movements.\nImplementation status: nope.\n:param gait_config: The gait configuration to set.'
+        'Sets the gait configuration for body movements.\nImplementation status: done.\n:param gait_config: The gait configuration to set.'
         await self.send_action(
             10,
             in_args=[
@@ -185,14 +185,16 @@ class BodyModule(Module):
         )
         return None
 
-    async def get_gait_config(self, gait_config: GaitPlanner_GaitConfig) -> None:
-        'Gets the gait configuration for body movements.\nImplementation status: nope.\n:param gait_config: The gait configuration to get.'
-        await self.send_action(
+    async def get_gait_config(self) -> GaitPlanner_GaitConfig:
+        'Gets the gait configuration for body movements.\nImplementation status: done.\n:return: gait_config: The gait configuration to get.'
+        response = await self.send_action(
             11,
             in_args=[
-                make_data_type('GaitPlanner::GaitConfig', gait_config),
             ],
             out_args=[
+                make_data_type('GaitPlanner::GaitConfig'),
             ],
         )
-        return None
+        if response is None:
+            raise RuntimeError('Action returned no result data')
+        return response[0]

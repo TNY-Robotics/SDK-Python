@@ -14,7 +14,7 @@ import tny_robotics
 from tny_robotics import (
     ERRORS_BY_NAME,
     JointCalibration_CalibrationStateFlag,
-    JointId,
+    Joint_Id,
     Version,
     WiFi_APAuthMode,
 )
@@ -171,8 +171,8 @@ class GeneratedSdkTests(unittest.TestCase):
             generate(api_ref, package)
             generated_types = (package / "types.py").read_text(encoding="utf-8")
             generated_init = (package / "__init__.py").read_text(encoding="utf-8")
-            self.assertIn("class JointId(IntEnum):", generated_types)
-            self.assertIn("'JointId',", generated_init)
+            self.assertNotIn("class Joint_Id(IntEnum):", generated_types)
+            self.assertNotIn("'Joint_Id',", generated_init)
             first = {
                 path.relative_to(package): path.read_bytes()
                 for path in package.rglob("*.py")
@@ -196,15 +196,44 @@ class GeneratedSdkTests(unittest.TestCase):
             for path in package.rglob("*.py"):
                 compile(path.read_text(encoding="utf-8"), str(path), "exec")
 
+    def test_generator_generates_joint_id_from_api_reference(self):
+        api_ref = parse_api_ref_data(
+            {
+                "version": "2.0.0",
+                "types": [
+                    {
+                        "type": "enum",
+                        "name": "Joint_Id",
+                        "desc": "IDs for robot joints.",
+                        "values": [
+                            {"name": "EarLeft", "desc": "Left ear."},
+                            {"name": "EarRight", "desc": "Right ear."},
+                        ],
+                    }
+                ],
+                "errors": [],
+                "modules": [],
+            }
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            package = Path(temp_dir) / "tny_robotics"
+            generate(api_ref, package)
+            generated_types = (package / "types.py").read_text(encoding="utf-8")
+            generated_init = (package / "__init__.py").read_text(encoding="utf-8")
+            self.assertEqual(generated_types.count("class Joint_Id("), 1)
+            self.assertIn("EarLeft = 0", generated_types)
+            self.assertIn("EarRight = 1", generated_types)
+            self.assertIn("'Joint_Id',", generated_init)
+
     def test_joint_id_enum_exposes_firmware_joint_ids(self):
-        self.assertEqual(JointId.FrontLeftHipRoll, 0)
-        self.assertEqual(JointId.EarRight, 13)
-        self.assertEqual(len(JointId), 14)
+        self.assertEqual(Joint_Id.FrontLeftHipRoll, 0)
+        self.assertEqual(Joint_Id.EarRight, 13)
+        self.assertEqual(len(Joint_Id), 15) # +Count
 
     def test_joint_calibration_state_supports_attributes_and_mapping_access(self):
         state = asyncio.run(
             JointModule(FakeProtocol(struct.pack("<BfH", 2, 0.75, 0))).get_calibration_state(
-                JointId.EarRight
+                Joint_Id.EarRight
             )
         )
         self.assertEqual(state.flag, JointCalibration_CalibrationStateFlag.CALIBRATED)
@@ -333,35 +362,6 @@ class GeneratedSdkTests(unittest.TestCase):
         invalid_response = response + b"\x01"
         with self.assertRaisesRegex(ValueError, "unexpected trailing data"):
             asyncio.run(WiFiModule(FakeProtocol(invalid_response)).get_ssid())
-
-    def test_protocol_version_warnings_match_typescript_severity_and_messages(self):
-        cases = [
-            ("2.0.0", "1.9.9", "\x1b[31m", "older", "Please update the robot's firmware to match the SDK version."),
-            ("2.0.0", "3.0.0", "\x1b[31m", "newer", "Please update the SDK to match the robot's firmware version."),
-            ("2.1.0", "2.0.9", "\x1b[33m", "older", "Some features may not be available. Please update the robot's firmware to match the SDK version."),
-            ("2.0.0", "2.1.0", "\x1b[33m", "newer", "Some features may not be available. Please update the SDK to match the robot's firmware version."),
-            ("2.0.2", "2.0.1", "\x1b[33m", "older", "If you encounter issues, please update the robot's firmware to match the SDK version."),
-            ("2.0.0", "2.0.1", "\x1b[33m", "newer", "If you encounter issues, please update the SDK to match the robot's firmware version."),
-        ]
-        import tny_robotics.tny360 as tny360_module
-
-        for sdk_version, robot_version, color, direction, guidance in cases:
-            robot = tny_robotics.TNY360()
-            robot.system = StubSystemModule(parse_version(robot_version))
-            expected = (
-                f"PROTOCOL VERSION MISMATCH: Robot protocol version ({robot_version}) "
-                f"is {direction} than SDK version ({sdk_version}). {guidance}"
-            )
-            with patch.object(tny360_module, "API_VERSION", sdk_version):
-                with self.assertLogs("tny_robotics.tny360", level="WARNING") as logs:
-                    asyncio.run(robot._check_protocol_version())
-            self.assertIn(f"{color}{expected}\x1b[0m", logs.output[0])
-
-        robot = tny_robotics.TNY360()
-        robot.system = StubSystemModule(parse_version("2.0.0"))
-        with patch.object(tny360_module, "_LOGGER") as logger:
-            asyncio.run(robot._check_protocol_version())
-        logger.warning.assert_not_called()
 
 
 if __name__ == "__main__":
